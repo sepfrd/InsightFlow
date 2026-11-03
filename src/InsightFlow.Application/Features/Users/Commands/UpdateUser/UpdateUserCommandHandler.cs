@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.Users.Commands.UpdateUser;
 
-public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, DomainResponse<UserResponseDto>>
+public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, DomainResult<UserResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -27,7 +27,7 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, Domai
         _logger = logger;
     }
 
-    public async Task<DomainResponse<UserResponseDto>> HandleAsync(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<DomainResult<UserResponseDto>> HandleAsync(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.Uuid,
@@ -40,14 +40,14 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, Domai
                 nameof(User).Humanize(LetterCasing.LowerCase),
                 request.Uuid);
 
-            return DomainResponse<UserResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult<UserResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
         }
 
         if ((string.IsNullOrWhiteSpace(request.NewFirstName) || request.NewFirstName == user.FirstName) &&
             (string.IsNullOrWhiteSpace(request.NewLastName) || request.NewLastName == user.LastName) &&
             (string.IsNullOrWhiteSpace(request.NewEmail) || request.NewEmail.Equals(user.Email, StringComparison.InvariantCultureIgnoreCase)))
         {
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.IdenticalNewPropertyValuesTemplate,
                 StatusCodes.Status400BadRequest);
         }
@@ -63,7 +63,7 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, Domai
                     request.NewEmail,
                     nameof(CreateUserCommand.Email).Humanize(LetterCasing.LowerCase));
 
-                return DomainResponse<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
+                return DomainResult<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
             }
 
             user.Email = request.NewEmail;
@@ -87,7 +87,7 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, Domai
         {
             _logger.LogCritical(StringConstants.DatabasePersistenceErrorLogTemplate, typeof(User), StringConstants.UpdateActionName);
 
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -98,13 +98,13 @@ public class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, Domai
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(User), typeof(UserResponseDto));
 
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
         var successMessage = string.Format(StringConstants.SuccessfulUpdateTemplate, nameof(User).Humanize(LetterCasing.LowerCase));
 
-        return DomainResponse<UserResponseDto>.CreateSuccess(successMessage, StatusCodes.Status200OK, userResponseDto);
+        return DomainResult<UserResponseDto>.CreateSuccess(successMessage, StatusCodes.Status200OK, userResponseDto);
     }
 }

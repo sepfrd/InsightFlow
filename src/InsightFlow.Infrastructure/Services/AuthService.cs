@@ -53,18 +53,18 @@ public class AuthService : IAuthService
         _signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.RsaSha512Signature);
     }
 
-    public async Task<DomainResponse<string>> AuthenticateAsync(LoginDto loginDto, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<string>> AuthenticateAsync(LoginDto loginDto, CancellationToken cancellationToken = default)
     {
         if (IsSignedIn())
         {
-            return DomainResponse<string>.CreateFailure(StringConstants.AlreadySignedIn, StatusCodes.Status400BadRequest);
+            return DomainResult<string>.CreateFailure(StringConstants.AlreadySignedIn, StatusCodes.Status400BadRequest);
         }
 
         var user = await ValidateAndGetUserByCredentialsAsync(loginDto, cancellationToken);
 
         if (user is null)
         {
-            return DomainResponse<string>.CreateFailure(StringConstants.InvalidCredentials, StatusCodes.Status400BadRequest);
+            return DomainResult<string>.CreateFailure(StringConstants.InvalidCredentials, StatusCodes.Status400BadRequest);
         }
 
         var rolesResponse = await _unitOfWork
@@ -78,7 +78,7 @@ public class AuthService : IAuthService
         {
             _logger.LogCritical(StringConstants.InvalidPersistedDataErrorLogTemplate, typeof(Role));
 
-            return DomainResponse<string>.CreateFailure(
+            return DomainResult<string>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -87,12 +87,12 @@ public class AuthService : IAuthService
 
         if (jwt is not null)
         {
-            return DomainResponse<string>.CreateSuccess(StringConstants.SuccessfulLogin, StatusCodes.Status200OK, jwt);
+            return DomainResult<string>.CreateSuccess(StringConstants.SuccessfulLogin, StatusCodes.Status200OK, jwt);
         }
 
         _logger.LogCritical(StringConstants.JwtCreationErrorLog);
 
-        return DomainResponse<string>.CreateFailure(
+        return DomainResult<string>.CreateFailure(
             StringConstants.InternalServerError,
             StatusCodes.Status500InternalServerError);
     }

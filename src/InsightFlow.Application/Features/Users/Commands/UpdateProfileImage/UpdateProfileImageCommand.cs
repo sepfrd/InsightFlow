@@ -4,4 +4,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.Users.Commands.UpdateProfileImage;
 
-public record UpdateProfileImageCommand(Guid Uuid, IFile ImageFile) : ICommand<DomainResponse>;
+public record UpdateProfileImageCommand(Guid Uuid, IFile ImageFile) : ICommand<DomainResult>;

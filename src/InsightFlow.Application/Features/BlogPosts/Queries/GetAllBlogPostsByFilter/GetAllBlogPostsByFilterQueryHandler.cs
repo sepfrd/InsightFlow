@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetAllBlogPostsByFilter;
 
 public class GetAllBlogPostsByFilterQueryHandler
-    : IQueryHandler<GetAllBlogPostsByFilterQuery, PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>>
+    : IQueryHandler<GetAllBlogPostsByFilterQuery, PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -26,7 +26,7 @@ public class GetAllBlogPostsByFilterQueryHandler
         _logger = logger;
     }
 
-    public async Task<PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>> HandleAsync(GetAllBlogPostsByFilterQuery request, CancellationToken cancellationToken)
+    public async Task<PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>> HandleAsync(GetAllBlogPostsByFilterQuery request, CancellationToken cancellationToken)
     {
         var filterExpression = request.FilterDto.ToExpression() ?? (_ => true);
 
@@ -43,12 +43,12 @@ public class GetAllBlogPostsByFilterQueryHandler
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(IEnumerable<BlogPost>), typeof(IEnumerable<BlogPostResponseDto>));
 
-            return PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>.CreateFailure(
+            return PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             blogPostDtos,

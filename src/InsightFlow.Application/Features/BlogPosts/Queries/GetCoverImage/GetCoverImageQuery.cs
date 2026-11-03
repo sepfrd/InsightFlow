@@ -4,4 +4,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetCoverImage;
 
-public record GetCoverImageQuery(Guid BlogPostUuid) : IQuery<DomainResponse<ImageResponseDto>>;
+public record GetCoverImageQuery(Guid BlogPostUuid) : IQuery<DomainResult<ImageResponseDto>>;

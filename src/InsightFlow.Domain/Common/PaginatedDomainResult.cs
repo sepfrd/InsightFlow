@@ -1,8 +1,8 @@
 namespace InsightFlow.Domain.Common;
 
-public record PaginatedDomainResponse<T> : DomainResponse where T : class, IEnumerable<object>
+public record PaginatedDomainResult<T> : DomainResult where T : class, IEnumerable<object>
 {
-    protected PaginatedDomainResponse(string? message, int statusCode, T? data, uint pageNumber, uint pageSize, uint totalCount)
+    protected PaginatedDomainResult(string? message, int statusCode, T? data, uint pageNumber, uint pageSize, uint totalCount)
         : base(message, statusCode)
     {
         Data = data;
@@ -22,7 +22,7 @@ public record PaginatedDomainResponse<T> : DomainResponse where T : class, IEnum
 
     public T? Data { get; init; }
 
-    public static PaginatedDomainResponse<T> CreateSuccess(
+    public static PaginatedDomainResult<T> CreateSuccess(
         string? message,
         int resultCode,
         T data,
@@ -31,6 +31,6 @@ public record PaginatedDomainResponse<T> : DomainResponse where T : class, IEnum
         uint totalCount) =>
         new(message, resultCode, data, pageNumber, pageSize, totalCount);
 
-    public static PaginatedDomainResponse<T> CreateFailure(string message, int resultCode) =>
+    public static PaginatedDomainResult<T> CreateFailure(string message, int resultCode) =>
         new(message, resultCode, null, 0, 0, 0);
 }

@@ -9,4 +9,4 @@ public record UpdateUserCommand(
     string NewEmail,
     string NewFirstName,
     string NewLastName)
-    : ICommand<DomainResponse<UserResponseDto>>;
+    : ICommand<DomainResult<UserResponseDto>>;

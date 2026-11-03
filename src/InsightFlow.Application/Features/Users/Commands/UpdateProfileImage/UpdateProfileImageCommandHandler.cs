@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.Users.Commands.UpdateProfileImage;
 
-public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileImageCommand, DomainResponse>
+public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileImageCommand, DomainResult>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -19,7 +19,7 @@ public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileIma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse> HandleAsync(UpdateProfileImageCommand request, CancellationToken cancellationToken)
+    public async Task<DomainResult> HandleAsync(UpdateProfileImageCommand request, CancellationToken cancellationToken)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.Uuid,
@@ -32,7 +32,7 @@ public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileIma
                 nameof(User).Humanize(LetterCasing.LowerCase),
                 request.Uuid);
 
-            return DomainResponse.CreateBaseFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult.CreateBaseFailure(message, StatusCodes.Status404NotFound);
         }
 
         var currentImage = await _unitOfWork
@@ -55,7 +55,7 @@ public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileIma
                 imageFileExtension,
                 string.Join(", ", ApplicationConstants.Jpeg, ApplicationConstants.Png));
 
-            return DomainResponse.CreateBaseFailure(message, StatusCodes.Status400BadRequest);
+            return DomainResult.CreateBaseFailure(message, StatusCodes.Status400BadRequest);
         }
 
         await using var memoryStream = new MemoryStream();
@@ -80,6 +80,6 @@ public class UpdateProfileImageCommandHandler : ICommandHandler<UpdateProfileIma
 
         await _unitOfWork.CommitChangesAsync(cancellationToken);
 
-        return DomainResponse.CreateBaseSuccess(StringConstants.SuccessfulProfileImageUploadMessage, StatusCodes.Status200OK);
+        return DomainResult.CreateBaseSuccess(StringConstants.SuccessfulProfileImageUploadMessage, StatusCodes.Status200OK);
     }
 }

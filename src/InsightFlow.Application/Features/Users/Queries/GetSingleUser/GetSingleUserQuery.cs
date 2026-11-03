@@ -4,4 +4,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.Users.Queries.GetSingleUser;
 
-public record GetSingleUserQuery(Guid Uuid) : IQuery<DomainResponse<UserResponseDto>>;
+public record GetSingleUserQuery(Guid Uuid) : IQuery<DomainResult<UserResponseDto>>;

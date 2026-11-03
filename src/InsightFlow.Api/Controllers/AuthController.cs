@@ -22,13 +22,13 @@ public class AuthController : ControllerBase
 
     [HttpPost]
     [Route("login")]
-    public async Task<ActionResult<DomainResponse<string>>> Login([FromBody] LoginDto loginDto, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<string>>> Login([FromBody] LoginDto loginDto, CancellationToken cancellationToken)
     {
         var dataValidationResult = await _dataValidator.ValidateAsync(loginDto, cancellationToken);
 
         if (!dataValidationResult.IsValid)
         {
-            return BadRequest(DomainResponse<string>
+            return BadRequest(DomainResult<string>
                 .CreateFailure(
                     string.Join(Environment.NewLine, dataValidationResult.ValidationErrors),
                     StatusCodes.Status400BadRequest));

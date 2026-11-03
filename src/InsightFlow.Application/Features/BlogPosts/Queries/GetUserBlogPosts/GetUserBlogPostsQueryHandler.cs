@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetUserBlogPosts;
 
-public class GetUserBlogPostsQueryHandler : IQueryHandler<GetUserBlogPostsQuery, PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>>
+public class GetUserBlogPostsQueryHandler : IQueryHandler<GetUserBlogPostsQuery, PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -25,7 +25,7 @@ public class GetUserBlogPostsQueryHandler : IQueryHandler<GetUserBlogPostsQuery,
         _logger = logger;
     }
 
-    public async Task<PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>> HandleAsync(GetUserBlogPostsQuery request, CancellationToken cancellationToken = default)
+    public async Task<PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>> HandleAsync(GetUserBlogPostsQuery request, CancellationToken cancellationToken = default)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.UserUuid,
@@ -35,7 +35,7 @@ public class GetUserBlogPostsQueryHandler : IQueryHandler<GetUserBlogPostsQuery,
 
         if (user is null)
         {
-            return PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>.CreateFailure(
+            return PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>.CreateFailure(
                 StringConstants.Unauthorized,
                 StatusCodes.Status401Unauthorized);
         }
@@ -54,12 +54,12 @@ public class GetUserBlogPostsQueryHandler : IQueryHandler<GetUserBlogPostsQuery,
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(IEnumerable<BlogPost>), typeof(IEnumerable<BlogPostResponseDto>));
 
-            return PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>.CreateFailure(
+            return PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             blogPostDtos,

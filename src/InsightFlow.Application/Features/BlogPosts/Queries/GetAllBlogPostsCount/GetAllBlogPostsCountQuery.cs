@@ -3,4 +3,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetAllBlogPostsCount;
 
-public record GetAllBlogPostsCountQuery : IQuery<DomainResponse<long>>;
+public record GetAllBlogPostsCountQuery : IQuery<DomainResult<long>>;

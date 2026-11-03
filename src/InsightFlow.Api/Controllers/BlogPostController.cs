@@ -47,7 +47,7 @@ public class BlogPostController : ControllerBase
 
     [HttpPost]
     [Authorize(InfrastructureConstants.UserPolicyName)]
-    public async Task<ActionResult<DomainResponse<BlogPostResponseDto>>> CreateBlogPostAsync([FromBody] CreateBlogPostRequestDto request, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<BlogPostResponseDto>>> CreateBlogPostAsync([FromBody] CreateBlogPostRequestDto request, CancellationToken cancellationToken)
     {
         var signedInUserUuid = _authService.GetSignedInUserUuid();
 
@@ -63,7 +63,7 @@ public class BlogPostController : ControllerBase
 
     [Route("count")]
     [HttpGet]
-    public async Task<ActionResult<PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>>> GetAllBlogPostsCountAsync(CancellationToken cancellationToken)
+    public async Task<ActionResult<PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>>> GetAllBlogPostsCountAsync(CancellationToken cancellationToken)
     {
         var request = new GetAllBlogPostsCountQuery();
 
@@ -73,7 +73,7 @@ public class BlogPostController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>>> GetAllBlogPostsByFilterAsync(
+    public async Task<ActionResult<PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>>> GetAllBlogPostsByFilterAsync(
         [FromQuery] PaginationDto pagination,
         [FromQuery] string? title,
         [FromQuery] string? body,
@@ -84,7 +84,7 @@ public class BlogPostController : ControllerBase
 
         if (!paginationDtoValidationResult.IsValid)
         {
-            return BadRequest(PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>
+            return BadRequest(PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>
                 .CreateFailure(
                     string.Join(Environment.NewLine, paginationDtoValidationResult.ValidationErrors),
                     StatusCodes.Status400BadRequest));
@@ -109,7 +109,7 @@ public class BlogPostController : ControllerBase
                     nameof(User).Humanize(LetterCasing.LowerCase),
                     authorUuid);
 
-                return BadRequest(PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>
+                return BadRequest(PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>
                     .CreateFailure(message, StatusCodes.Status400BadRequest));
             }
 
@@ -126,7 +126,7 @@ public class BlogPostController : ControllerBase
     [HttpGet]
     [Route("users/blog-posts")]
     [Authorize(InfrastructureConstants.UserPolicyName)]
-    public async Task<ActionResult<PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>>> GetAllCurrentUserBlogPostsAsync(
+    public async Task<ActionResult<PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>>> GetAllCurrentUserBlogPostsAsync(
         [FromQuery] PaginationDto pagination,
         CancellationToken cancellationToken)
     {
@@ -134,7 +134,7 @@ public class BlogPostController : ControllerBase
 
         if (!paginationDtoValidationResult.IsValid)
         {
-            return BadRequest(PaginatedDomainResponse<IEnumerable<BlogPostResponseDto>>
+            return BadRequest(PaginatedDomainResult<IEnumerable<BlogPostResponseDto>>
                 .CreateFailure(
                     string.Join(Environment.NewLine, paginationDtoValidationResult.ValidationErrors),
                     StatusCodes.Status400BadRequest));
@@ -151,7 +151,7 @@ public class BlogPostController : ControllerBase
 
     [HttpGet]
     [Route("{uuid:guid}")]
-    public async Task<ActionResult<DomainResponse<BlogPostResponseDto>>> GetSingleBlogPostAsync([FromRoute] Guid uuid, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<BlogPostResponseDto>>> GetSingleBlogPostAsync([FromRoute] Guid uuid, CancellationToken cancellationToken)
     {
         var request = new GetSingleBlogPostQuery(uuid);
 
@@ -214,7 +214,7 @@ public class BlogPostController : ControllerBase
 
     [HttpPatch]
     [Authorize]
-    public async Task<ActionResult<DomainResponse<BlogPostResponseDto>>> UpdateBlogPostAsync([FromBody] UpdateBlogPostRequestDto request, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<BlogPostResponseDto>>> UpdateBlogPostAsync([FromBody] UpdateBlogPostRequestDto request, CancellationToken cancellationToken)
     {
         var signedInUserUuid = _authService.GetSignedInUserUuid();
 
@@ -232,7 +232,7 @@ public class BlogPostController : ControllerBase
     [HttpDelete]
     [Authorize]
     [Route("{uuid:guid}")]
-    public async Task<ActionResult<DomainResponse<BlogPostResponseDto>>> DeleteBlogPostByUuidAsync([FromRoute] Guid uuid, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<BlogPostResponseDto>>> DeleteBlogPostByUuidAsync([FromRoute] Guid uuid, CancellationToken cancellationToken)
     {
         var signedInUserUuid = _authService.GetSignedInUserUuid();
 

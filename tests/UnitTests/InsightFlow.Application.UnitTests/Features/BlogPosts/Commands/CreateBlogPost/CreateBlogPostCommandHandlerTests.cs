@@ -61,7 +61,7 @@ public class CreateBlogPostCommandHandlerTests
         // Assert
         var responseMessage = string.Format(StringConstants.SuccessfulCreationTemplate, nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-        result.ShouldBeOfType<DomainResponse<BlogPostResponseDto>>();
+        result.ShouldBeOfType<DomainResult<BlogPostResponseDto>>();
         result.IsSuccess.ShouldBeTrue();
         result.StatusCode.ShouldBe(StatusCodes.Status201Created);
         result.Message.ShouldBe(responseMessage);
@@ -118,7 +118,7 @@ public class CreateBlogPostCommandHandlerTests
         var result = await _commandHandler.HandleAsync(createBlogPostCommand, TestContext.Current.CancellationToken);
 
         // Assert
-        result.ShouldBeOfType<DomainResponse<BlogPostResponseDto>>();
+        result.ShouldBeOfType<DomainResult<BlogPostResponseDto>>();
         result.IsSuccess.ShouldBeFalse();
         result.StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
         result.Message.ShouldBe(StringConstants.Unauthorized);
@@ -173,7 +173,7 @@ public class CreateBlogPostCommandHandlerTests
         var result = await _commandHandler.HandleAsync(createBlogPostCommand, TestContext.Current.CancellationToken);
 
         // Assert
-        result.ShouldBeOfType<DomainResponse<BlogPostResponseDto>>();
+        result.ShouldBeOfType<DomainResult<BlogPostResponseDto>>();
         result.IsSuccess.ShouldBeFalse();
         result.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
         result.Message.ShouldBe(StringConstants.InternalServerError);
@@ -232,7 +232,7 @@ public class CreateBlogPostCommandHandlerTests
         var result = await _commandHandler.HandleAsync(createBlogPostCommand, TestContext.Current.CancellationToken);
 
         // Assert
-        result.ShouldBeOfType<DomainResponse<BlogPostResponseDto>>();
+        result.ShouldBeOfType<DomainResult<BlogPostResponseDto>>();
         result.IsSuccess.ShouldBeFalse();
         result.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
         result.Message.ShouldBe(StringConstants.InternalServerError);

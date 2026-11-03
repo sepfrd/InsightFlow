@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.Users.Commands.CreateUser;
 
-public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, DomainResponse<UserResponseDto>>
+public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, DomainResult<UserResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -29,7 +29,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
         _logger = logger;
     }
 
-    public async Task<DomainResponse<UserResponseDto>> HandleAsync(CreateUserCommand request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<UserResponseDto>> HandleAsync(CreateUserCommand request, CancellationToken cancellationToken = default)
     {
         var isEmailUnique = await _unitOfWork.UserRepository.IsEmailUniqueAsync(request.Email, cancellationToken);
 
@@ -40,7 +40,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
                 request.Email,
                 nameof(CreateUserCommand.Email).Humanize(LetterCasing.LowerCase));
 
-            return DomainResponse<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
+            return DomainResult<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
         }
 
         var isUsernameUnique = await _unitOfWork.UserRepository.IsUsernameUniqueAsync(request.Username, cancellationToken);
@@ -52,7 +52,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
                 request.Username,
                 nameof(CreateUserCommand.Username).Humanize(LetterCasing.LowerCase));
 
-            return DomainResponse<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
+            return DomainResult<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
         }
 
         var userEntity = _mappingService.Map<CreateUserCommand, User>(request);
@@ -61,7 +61,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(CreateUserCommand), typeof(User));
 
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -72,7 +72,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
         {
             _logger.LogCritical(StringConstants.UnsuccessfulRoleIdRetrieval, DomainConstants.BasicUserRoleTitle);
 
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -95,7 +95,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
                         StringConstants.InvalidParametersTemplate,
                         $"{nameof(CreateUserCommand.AdditionalRoles).Humanize(LetterCasing.LowerCase)}({roleTitle})");
 
-                    return DomainResponse<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
+                    return DomainResult<UserResponseDto>.CreateFailure(message, StatusCodes.Status400BadRequest);
                 }
 
                 userEntity.UserRoles.Add(new UserRole
@@ -114,7 +114,7 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
         {
             _logger.LogCritical(StringConstants.DatabasePersistenceErrorLogTemplate, typeof(User), StringConstants.CreateActionName);
 
-            return DomainResponse<UserResponseDto>.CreateFailure(
+            return DomainResult<UserResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -123,12 +123,12 @@ public class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Domai
 
         if (userResponseDto is not null)
         {
-            return DomainResponse<UserResponseDto>.CreateSuccess(null, StatusCodes.Status201Created, userResponseDto);
+            return DomainResult<UserResponseDto>.CreateSuccess(null, StatusCodes.Status201Created, userResponseDto);
         }
 
         _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(User), typeof(UserResponseDto));
 
-        return DomainResponse<UserResponseDto>.CreateFailure(
+        return DomainResult<UserResponseDto>.CreateFailure(
             StringConstants.InternalServerError,
             StatusCodes.Status500InternalServerError);
     }

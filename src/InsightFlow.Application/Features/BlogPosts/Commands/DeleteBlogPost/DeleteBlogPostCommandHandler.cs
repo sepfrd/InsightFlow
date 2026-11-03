@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.BlogPosts.Commands.DeleteBlogPost;
 
-public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostCommand, DomainResponse>
+public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostCommand, DomainResult>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DeleteBlogPostCommandHandler> _logger;
@@ -20,7 +20,7 @@ public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostComman
         _logger = logger;
     }
 
-    public async Task<DomainResponse> HandleAsync(DeleteBlogPostCommand request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult> HandleAsync(DeleteBlogPostCommand request, CancellationToken cancellationToken = default)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.AuthorUuid,
@@ -29,7 +29,7 @@ public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostComman
 
         if (user is null)
         {
-            return DomainResponse.CreateBaseFailure(StringConstants.Unauthorized, StatusCodes.Status401Unauthorized);
+            return DomainResult.CreateBaseFailure(StringConstants.Unauthorized, StatusCodes.Status401Unauthorized);
         }
 
         var blogPost = await _unitOfWork.BlogPostRepository.GetOneAsync(
@@ -43,7 +43,7 @@ public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostComman
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase),
                 request.BlogPostUuid);
 
-            return DomainResponse.CreateBaseFailure(notFoundMessage, StatusCodes.Status404NotFound);
+            return DomainResult.CreateBaseFailure(notFoundMessage, StatusCodes.Status404NotFound);
         }
 
         if (blogPost.AuthorId != user.Id)
@@ -53,7 +53,7 @@ public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostComman
                 StringConstants.DeleteActionName.Humanize(LetterCasing.LowerCase),
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-            return DomainResponse.CreateBaseFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
+            return DomainResult.CreateBaseFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
         }
 
         _unitOfWork.BlogPostRepository.Delete(blogPost);
@@ -64,13 +64,13 @@ public class DeleteBlogPostCommandHandler : ICommandHandler<DeleteBlogPostComman
         {
             _logger.LogCritical(StringConstants.DatabasePersistenceErrorLogTemplate, typeof(BlogPost), StringConstants.DeleteActionName);
 
-            return DomainResponse.CreateBaseFailure(
+            return DomainResult.CreateBaseFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
         var message = string.Format(StringConstants.SuccessfulDeletionTemplate, nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-        return DomainResponse.CreateBaseSuccess(message, StatusCodes.Status200OK);
+        return DomainResult.CreateBaseSuccess(message, StatusCodes.Status200OK);
     }
 }

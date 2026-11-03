@@ -4,4 +4,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetSingleBlogPost;
 
-public record GetSingleBlogPostQuery(Guid BlogPostUuid) : IQuery<DomainResponse<BlogPostResponseDto>>;
+public record GetSingleBlogPostQuery(Guid BlogPostUuid) : IQuery<DomainResult<BlogPostResponseDto>>;

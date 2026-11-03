@@ -3,4 +3,4 @@ using InsightFlow.Domain.Common;
 
 namespace InsightFlow.Application.Features.Users.Queries.GetUserIdByUserUuid;
 
-public record GetUserIdByUserUuidQuery(Guid Uuid) : IQuery<DomainResponse<long?>>;
+public record GetUserIdByUserUuidQuery(Guid Uuid) : IQuery<DomainResult<long?>>;

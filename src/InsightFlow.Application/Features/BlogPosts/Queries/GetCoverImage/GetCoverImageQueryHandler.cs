@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetCoverImage;
 
-public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, DomainResponse<ImageResponseDto>>
+public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, DomainResult<ImageResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -19,7 +19,7 @@ public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, Domai
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse<ImageResponseDto>> HandleAsync(GetCoverImageQuery request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<ImageResponseDto>> HandleAsync(GetCoverImageQuery request, CancellationToken cancellationToken = default)
     {
         var blogPost = await _unitOfWork.BlogPostRepository.GetOneAsync(
             post => post.Uuid == request.BlogPostUuid,
@@ -32,7 +32,7 @@ public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, Domai
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase),
                 request.BlogPostUuid);
 
-            return DomainResponse<ImageResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult<ImageResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
         }
 
         var image = await _unitOfWork
@@ -43,7 +43,7 @@ public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, Domai
 
         if (image?.ImageBytes is null)
         {
-            return DomainResponse<ImageResponseDto>.CreateFailure(StringConstants.NoBlogPostCoverImageUploadedYetMessage, StatusCodes.Status404NotFound);
+            return DomainResult<ImageResponseDto>.CreateFailure(StringConstants.NoBlogPostCoverImageUploadedYetMessage, StatusCodes.Status404NotFound);
         }
 
         var responseDto = new ImageResponseDto(
@@ -51,6 +51,6 @@ public class GetCoverImageQueryHandler : IQueryHandler<GetCoverImageQuery, Domai
             image.ImageFormat!,
             image.UpdatedAt);
 
-        return DomainResponse<ImageResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, responseDto);
+        return DomainResult<ImageResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, responseDto);
     }
 }

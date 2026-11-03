@@ -167,7 +167,7 @@ public abstract class RepositoryBase<TEntity, TKey>
             .ConfigureAwait(false);
     }
 
-    public virtual async Task<PaginatedDomainResponse<IEnumerable<TEntity>>> GetAllAsync(
+    public virtual async Task<PaginatedDomainResult<IEnumerable<TEntity>>> GetAllAsync(
         IEnumerable<Expression<Func<TEntity, object?>>>? includes = null,
         uint page = 1,
         uint limit = 10,
@@ -199,7 +199,7 @@ public abstract class RepositoryBase<TEntity, TKey>
             data = data.AsNoTracking();
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<TEntity>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<TEntity>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             data,
@@ -210,7 +210,7 @@ public abstract class RepositoryBase<TEntity, TKey>
         return response;
     }
 
-    public virtual async Task<PaginatedDomainResponse<IEnumerable<TEntity>>> GetAllAsync(
+    public virtual async Task<PaginatedDomainResult<IEnumerable<TEntity>>> GetAllAsync(
         Expression<Func<TEntity, bool>> filter,
         IEnumerable<Expression<Func<TEntity, object?>>>? includes = null,
         uint page = 1,
@@ -243,7 +243,7 @@ public abstract class RepositoryBase<TEntity, TKey>
             data = data.AsNoTracking();
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<TEntity>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<TEntity>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             data,
@@ -254,7 +254,7 @@ public abstract class RepositoryBase<TEntity, TKey>
         return response;
     }
 
-    public virtual async Task<PaginatedDomainResponse<IEnumerable<TEntity>>> GetAllAsync<TSorter>(
+    public virtual async Task<PaginatedDomainResult<IEnumerable<TEntity>>> GetAllAsync<TSorter>(
         Expression<Func<TEntity, TSorter>> orderBy,
         IEnumerable<Expression<Func<TEntity, object?>>>? includes = null,
         uint page = 1,
@@ -292,7 +292,7 @@ public abstract class RepositoryBase<TEntity, TKey>
             data = data.AsNoTracking();
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<TEntity>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<TEntity>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             data,
@@ -303,7 +303,7 @@ public abstract class RepositoryBase<TEntity, TKey>
         return response;
     }
 
-    public async Task<PaginatedDomainResponse<IEnumerable<TEntity>>> GetAllAsync<TSorter>(
+    public async Task<PaginatedDomainResult<IEnumerable<TEntity>>> GetAllAsync<TSorter>(
         Expression<Func<TEntity, bool>> filter,
         Expression<Func<TEntity, TSorter>> orderBy,
         IEnumerable<Expression<Func<TEntity, object?>>>? includes = null,
@@ -342,7 +342,7 @@ public abstract class RepositoryBase<TEntity, TKey>
             data = data.AsNoTracking();
         }
 
-        var response = PaginatedDomainResponse<IEnumerable<TEntity>>.CreateSuccess(
+        var response = PaginatedDomainResult<IEnumerable<TEntity>>.CreateSuccess(
             null,
             StatusCodes.Status200OK,
             data,

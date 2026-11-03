@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.Users.Queries.GetSingleUserProfileImage;
 
-public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUserProfileImageQuery, DomainResponse<ImageResponseDto>>
+public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUserProfileImageQuery, DomainResult<ImageResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -19,7 +19,7 @@ public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUser
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse<ImageResponseDto>> HandleAsync(GetSingleUserProfileImageQuery request, CancellationToken cancellationToken)
+    public async Task<DomainResult<ImageResponseDto>> HandleAsync(GetSingleUserProfileImageQuery request, CancellationToken cancellationToken)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.UserUuid,
@@ -33,7 +33,7 @@ public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUser
                 nameof(User).Humanize(LetterCasing.LowerCase),
                 request.UserUuid);
 
-            return DomainResponse<ImageResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult<ImageResponseDto>.CreateFailure(message, StatusCodes.Status404NotFound);
         }
 
         var profileImage = await _unitOfWork
@@ -44,7 +44,7 @@ public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUser
 
         if (profileImage?.ImageBytes is null)
         {
-            return DomainResponse<ImageResponseDto>.CreateFailure(StringConstants.NoProfileImageUploadedYetMessage, StatusCodes.Status404NotFound);
+            return DomainResult<ImageResponseDto>.CreateFailure(StringConstants.NoProfileImageUploadedYetMessage, StatusCodes.Status404NotFound);
         }
 
         var responseDto = new ImageResponseDto(
@@ -52,6 +52,6 @@ public class GetSingleUserProfileImageQueryHandler : IQueryHandler<GetSingleUser
             profileImage.ImageFormat!,
             profileImage.UpdatedAt);
 
-        return DomainResponse<ImageResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, responseDto);
+        return DomainResult<ImageResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, responseDto);
     }
 }

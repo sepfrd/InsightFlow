@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetAllBlogPostsCount;
 
-public class GetAllBlogPostsCountQueryHandler : IQueryHandler<GetAllBlogPostsCountQuery, DomainResponse<long>>
+public class GetAllBlogPostsCountQueryHandler : IQueryHandler<GetAllBlogPostsCountQuery, DomainResult<long>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -14,10 +14,10 @@ public class GetAllBlogPostsCountQueryHandler : IQueryHandler<GetAllBlogPostsCou
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse<long>> HandleAsync(GetAllBlogPostsCountQuery request, CancellationToken cancellationToken)
+    public async Task<DomainResult<long>> HandleAsync(GetAllBlogPostsCountQuery request, CancellationToken cancellationToken)
     {
         var count = await _unitOfWork.BlogPostRepository.GetCountAsync(null, cancellationToken);
 
-        return DomainResponse<long>.CreateSuccess(null, StatusCodes.Status200OK, count);
+        return DomainResult<long>.CreateSuccess(null, StatusCodes.Status200OK, count);
     }
 }

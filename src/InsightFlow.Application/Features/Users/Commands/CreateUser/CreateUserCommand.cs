@@ -11,4 +11,4 @@ public record CreateUserCommand(
     string FirstName,
     string LastName,
     string[]? AdditionalRoles = null)
-    : ICommand<DomainResponse<UserResponseDto>>;
+    : ICommand<DomainResult<UserResponseDto>>;

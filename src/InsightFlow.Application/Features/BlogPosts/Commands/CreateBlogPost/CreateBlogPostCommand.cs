@@ -5,4 +5,4 @@ using InsightFlow.Domain.Common;
 namespace InsightFlow.Application.Features.BlogPosts.Commands.CreateBlogPost;
 
 public record CreateBlogPostCommand(string Title, string Body, Guid AuthorUuid)
-    : ICommand<DomainResponse<BlogPostResponseDto>>;
+    : ICommand<DomainResult<BlogPostResponseDto>>;

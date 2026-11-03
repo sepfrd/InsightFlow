@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.BlogPosts.Commands.CreateBlogPost;
 
-public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostCommand, DomainResponse<BlogPostResponseDto>>
+public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostCommand, DomainResult<BlogPostResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -26,7 +26,7 @@ public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostComman
         _logger = logger;
     }
 
-    public async Task<DomainResponse<BlogPostResponseDto>> HandleAsync(CreateBlogPostCommand request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<BlogPostResponseDto>> HandleAsync(CreateBlogPostCommand request, CancellationToken cancellationToken = default)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.AuthorUuid,
@@ -36,7 +36,7 @@ public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostComman
 
         if (user is null)
         {
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.Unauthorized,
                 StatusCodes.Status401Unauthorized);
         }
@@ -47,7 +47,7 @@ public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostComman
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(CreateBlogPostCommand), typeof(BlogPost));
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -62,7 +62,7 @@ public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostComman
         {
             _logger.LogCritical(StringConstants.DatabasePersistenceErrorLogTemplate, typeof(BlogPost), StringConstants.CreateActionName);
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -75,13 +75,13 @@ public class CreateBlogPostCommandHandler : ICommandHandler<CreateBlogPostComman
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(BlogPost), typeof(BlogPostResponseDto));
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
         var message = string.Format(StringConstants.SuccessfulCreationTemplate, nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-        return DomainResponse<BlogPostResponseDto>.CreateSuccess(message, StatusCodes.Status201Created, blogPostResponseDto);
+        return DomainResult<BlogPostResponseDto>.CreateSuccess(message, StatusCodes.Status201Created, blogPostResponseDto);
     }
 }

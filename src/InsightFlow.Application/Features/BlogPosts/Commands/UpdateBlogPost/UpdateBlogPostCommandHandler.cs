@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.BlogPosts.Commands.UpdateBlogPost;
 
-public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostCommand, DomainResponse<BlogPostResponseDto>>
+public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostCommand, DomainResult<BlogPostResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -26,7 +26,7 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
         _logger = logger;
     }
 
-    public async Task<DomainResponse<BlogPostResponseDto>> HandleAsync(UpdateBlogPostCommand request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<BlogPostResponseDto>> HandleAsync(UpdateBlogPostCommand request, CancellationToken cancellationToken = default)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.AuthorUuid,
@@ -35,7 +35,7 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
 
         if (user is null)
         {
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.Unauthorized,
                 StatusCodes.Status401Unauthorized);
         }
@@ -51,7 +51,7 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase),
                 request.BlogPostUuid);
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(notFoundMessage, StatusCodes.Status404NotFound);
+            return DomainResult<BlogPostResponseDto>.CreateFailure(notFoundMessage, StatusCodes.Status404NotFound);
         }
 
         if (blogPost.AuthorId != user.Id)
@@ -61,12 +61,12 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
                 StringConstants.UpdateActionName.Humanize(LetterCasing.LowerCase),
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
+            return DomainResult<BlogPostResponseDto>.CreateFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
         }
 
         if (request.NewTitle == blogPost.Title && request.NewBody == blogPost.Body)
         {
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.IdenticalNewPropertyValuesTemplate,
                 StatusCodes.Status400BadRequest);
         }
@@ -80,7 +80,7 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
                 typeof(UpdateBlogPostCommand),
                 typeof(BlogPost));
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -93,7 +93,7 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
         {
             _logger.LogCritical(StringConstants.DatabasePersistenceErrorLogTemplate, typeof(BlogPost), StringConstants.UpdateActionName);
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
@@ -104,13 +104,13 @@ public class UpdateBlogPostCommandHandler : ICommandHandler<UpdateBlogPostComman
         {
             _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(BlogPost), typeof(BlogPostResponseDto));
 
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(
+            return DomainResult<BlogPostResponseDto>.CreateFailure(
                 StringConstants.InternalServerError,
                 StatusCodes.Status500InternalServerError);
         }
 
         var message = string.Format(StringConstants.SuccessfulUpdateTemplate, nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-        return DomainResponse<BlogPostResponseDto>.CreateSuccess(message, StatusCodes.Status200OK, blogPostResponseDto);
+        return DomainResult<BlogPostResponseDto>.CreateSuccess(message, StatusCodes.Status200OK, blogPostResponseDto);
     }
 }

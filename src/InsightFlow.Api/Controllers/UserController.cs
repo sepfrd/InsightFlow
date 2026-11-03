@@ -41,13 +41,13 @@ public class UserController : ControllerBase
 
     [HttpPost]
     [AllowAnonymous]
-    public async Task<ActionResult<DomainResponse<UserResponseDto>>> CreateUserAsync([FromBody] CreateUserRequestDto createUserRequestDto, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<UserResponseDto>>> CreateUserAsync([FromBody] CreateUserRequestDto createUserRequestDto, CancellationToken cancellationToken)
     {
         var dataValidationResult = await _dataValidator.ValidateAsync(createUserRequestDto, cancellationToken);
 
         if (!dataValidationResult.IsValid)
         {
-            return BadRequest(DomainResponse<UserResponseDto>
+            return BadRequest(DomainResult<UserResponseDto>
                 .CreateFailure(
                     string.Join(Environment.NewLine, dataValidationResult.ValidationErrors),
                     StatusCodes.Status400BadRequest));
@@ -73,13 +73,13 @@ public class UserController : ControllerBase
     [HttpPost]
     [Route("admins")]
     [Authorize(InfrastructureConstants.AdminPolicyName)]
-    public async Task<ActionResult<DomainResponse<UserResponseDto>>> CreateAdminAsync([FromBody] CreateUserRequestDto createUserRequestDto, CancellationToken cancellationToken)
+    public async Task<ActionResult<DomainResult<UserResponseDto>>> CreateAdminAsync([FromBody] CreateUserRequestDto createUserRequestDto, CancellationToken cancellationToken)
     {
         var dataValidationResult = await _dataValidator.ValidateAsync(createUserRequestDto, cancellationToken);
 
         if (!dataValidationResult.IsValid)
         {
-            return BadRequest(DomainResponse<UserResponseDto>
+            return BadRequest(DomainResult<UserResponseDto>
                 .CreateFailure(
                     string.Join(Environment.NewLine, dataValidationResult.ValidationErrors),
                     StatusCodes.Status400BadRequest));

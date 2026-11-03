@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.BlogPosts.Commands.UpdateCoverImage;
 
-public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCommand, DomainResponse>
+public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCommand, DomainResult>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -19,7 +19,7 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse> HandleAsync(UpdateCoverImageCommand request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult> HandleAsync(UpdateCoverImageCommand request, CancellationToken cancellationToken = default)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.UserUuid,
@@ -32,7 +32,7 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
                 nameof(User).Humanize(LetterCasing.LowerCase),
                 request.UserUuid);
 
-            return DomainResponse.CreateBaseFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult.CreateBaseFailure(message, StatusCodes.Status404NotFound);
         }
 
         var blogPost = await _unitOfWork.BlogPostRepository.GetOneAsync(
@@ -46,7 +46,7 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase),
                 request.BlogPostUuid);
 
-            return DomainResponse.CreateBaseFailure(message, StatusCodes.Status404NotFound);
+            return DomainResult.CreateBaseFailure(message, StatusCodes.Status404NotFound);
         }
 
         if (blogPost.AuthorId != user.Id)
@@ -56,7 +56,7 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
                 StringConstants.UpdateActionName.Humanize(LetterCasing.LowerCase),
                 nameof(BlogPost).Humanize(LetterCasing.LowerCase));
 
-            return DomainResponse.CreateBaseFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
+            return DomainResult.CreateBaseFailure(forbiddenMessage, StatusCodes.Status403Forbidden);
         }
 
         var currentImage = await _unitOfWork
@@ -79,7 +79,7 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
                 imageFileExtension,
                 string.Join(", ", ApplicationConstants.Jpeg, ApplicationConstants.Png));
 
-            return DomainResponse.CreateBaseFailure(message, StatusCodes.Status400BadRequest);
+            return DomainResult.CreateBaseFailure(message, StatusCodes.Status400BadRequest);
         }
 
         await using var memoryStream = new MemoryStream();
@@ -104,6 +104,6 @@ public class UpdateCoverImageCommandHandler : ICommandHandler<UpdateCoverImageCo
 
         await _unitOfWork.CommitChangesAsync(cancellationToken);
 
-        return DomainResponse.CreateBaseSuccess(StringConstants.SuccessfulBlogPostCoverImageUploadMessage, StatusCodes.Status200OK);
+        return DomainResult.CreateBaseSuccess(StringConstants.SuccessfulBlogPostCoverImageUploadMessage, StatusCodes.Status200OK);
     }
 }

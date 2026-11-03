@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace InsightFlow.Application.Features.BlogPosts.Queries.GetSingleBlogPost;
 
-public class GetSingleBlogPostQueryHandler : IQueryHandler<GetSingleBlogPostQuery, DomainResponse<BlogPostResponseDto>>
+public class GetSingleBlogPostQueryHandler : IQueryHandler<GetSingleBlogPostQuery, DomainResult<BlogPostResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMappingService _mappingService;
@@ -25,7 +25,7 @@ public class GetSingleBlogPostQueryHandler : IQueryHandler<GetSingleBlogPostQuer
         _logger = logger;
     }
 
-    public async Task<DomainResponse<BlogPostResponseDto>> HandleAsync(GetSingleBlogPostQuery request, CancellationToken cancellationToken = default)
+    public async Task<DomainResult<BlogPostResponseDto>> HandleAsync(GetSingleBlogPostQuery request, CancellationToken cancellationToken = default)
     {
         var blogPost = await _unitOfWork.BlogPostRepository.GetOneAsync(
             filter: blogPost => blogPost.Uuid == request.BlogPostUuid,
@@ -35,19 +35,19 @@ public class GetSingleBlogPostQueryHandler : IQueryHandler<GetSingleBlogPostQuer
 
         if (blogPost is null)
         {
-            return DomainResponse<BlogPostResponseDto>.CreateFailure(StringConstants.NotFound, StatusCodes.Status404NotFound);
+            return DomainResult<BlogPostResponseDto>.CreateFailure(StringConstants.NotFound, StatusCodes.Status404NotFound);
         }
 
         var blogPostResponseDto = _mappingService.Map<BlogPost, BlogPostResponseDto>(blogPost);
 
         if (blogPostResponseDto is not null)
         {
-            return DomainResponse<BlogPostResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, blogPostResponseDto);
+            return DomainResult<BlogPostResponseDto>.CreateSuccess(null, StatusCodes.Status200OK, blogPostResponseDto);
         }
 
         _logger.LogCritical(StringConstants.MappingErrorLogTemplate, typeof(BlogPost), typeof(BlogPostResponseDto));
 
-        return DomainResponse<BlogPostResponseDto>.CreateFailure(
+        return DomainResult<BlogPostResponseDto>.CreateFailure(
             StringConstants.InternalServerError,
             StatusCodes.Status500InternalServerError);
     }

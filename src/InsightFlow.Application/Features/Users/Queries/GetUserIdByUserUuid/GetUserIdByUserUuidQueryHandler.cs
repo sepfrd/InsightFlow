@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace InsightFlow.Application.Features.Users.Queries.GetUserIdByUserUuid;
 
-public class GetUserIdByUserUuidQueryHandler : IQueryHandler<GetUserIdByUserUuidQuery, DomainResponse<long?>>
+public class GetUserIdByUserUuidQueryHandler : IQueryHandler<GetUserIdByUserUuidQuery, DomainResult<long?>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -17,7 +17,7 @@ public class GetUserIdByUserUuidQueryHandler : IQueryHandler<GetUserIdByUserUuid
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<DomainResponse<long?>> HandleAsync(GetUserIdByUserUuidQuery request, CancellationToken cancellationToken)
+    public async Task<DomainResult<long?>> HandleAsync(GetUserIdByUserUuidQuery request, CancellationToken cancellationToken)
     {
         var user = await _unitOfWork.UserRepository.GetOneAsync(
             user => user.Uuid == request.Uuid,
@@ -26,7 +26,7 @@ public class GetUserIdByUserUuidQueryHandler : IQueryHandler<GetUserIdByUserUuid
 
         if (user is not null)
         {
-            return DomainResponse<long?>.CreateSuccess(null, StatusCodes.Status200OK, user.Id);
+            return DomainResult<long?>.CreateSuccess(null, StatusCodes.Status200OK, user.Id);
         }
 
         var message = string.Format(
@@ -34,6 +34,6 @@ public class GetUserIdByUserUuidQueryHandler : IQueryHandler<GetUserIdByUserUuid
             nameof(User).Humanize(LetterCasing.LowerCase),
             request.Uuid);
 
-        return DomainResponse<long?>.CreateFailure(message, StatusCodes.Status404NotFound);
+        return DomainResult<long?>.CreateFailure(message, StatusCodes.Status404NotFound);
     }
 }
