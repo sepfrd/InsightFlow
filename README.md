@@ -39,7 +39,7 @@ InsightFlow v2 is a **Clean Architecture**-based web application built with **.N
 
 ### **Prerequisites**
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [Docker](https://www.docker.com/get-started) (for containerized setup)
 
 ### **Installation**
